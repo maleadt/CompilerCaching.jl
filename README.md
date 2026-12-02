@@ -123,10 +123,11 @@ src = get_source(ci)
 The result is a `CodeInstance` of its own, carrying the edges of the seeded inference, so
 it is invalidated by redefining anything its source depends on, even a callee that
 generic inference of `mi` would not reach. It lives in the cache view
-`seeded(cache, argtypes)`, where `get(view, mi, nothing)` finds it and
-`results(view, ci)` returns its results struct. No generic `CodeInstance` is inferred
-for it. For native code generation, `get_codeinfos(interp, ci)` collects the seeded
-root and its callees. See [examples/native.jl](examples/native.jl).
+`seeded(cache, argtypes)` (with `argtypes` as a `Vector{Any}` or a tuple), where
+`get(view, mi, nothing)` finds it and `results(view, ci)` returns its results struct.
+No generic `CodeInstance` is inferred for it. For native code generation,
+`get_codeinfos(interp, ci)` collects the seeded root and its callees. See
+[examples/native.jl](examples/native.jl).
 
 
 ## Cache sharding

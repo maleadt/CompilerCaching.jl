@@ -87,6 +87,10 @@ seeded_va(a, b...) = +(a, b...)
     @test get(seeded(cache, Any[CC.Const(seeded_add), CC.Const(1), CC.Const(2)]), mi,
               nothing) === ci
 
+    # seeds given as a tuple find the same CodeInstance
+    @test get(seeded(cache, (CC.Const(seeded_add), CC.Const(1), CC.Const(2))), mi,
+              nothing) === ci
+
     # the key is a snapshot: reusing the caller's buffer does not change it
     argtypes[3] = CC.Const(7)
     @test get(seeded(cache, Any[CC.Const(seeded_add), CC.Const(1), CC.Const(2)]), mi,
