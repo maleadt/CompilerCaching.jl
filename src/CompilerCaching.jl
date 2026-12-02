@@ -239,17 +239,20 @@ end
 
 """
     seeded(cache::CacheView{K,V}, argtypes::Vector{Any}) -> CacheView
+    seeded(cache::CacheView{K,V}, argtypes::Tuple) -> CacheView
 
 The cache view holding the results of const-seeded inference on `argtypes` (see
 [`typeinf!(interp, mi, argtypes)`](@ref)) in `cache`'s partition and world. Every seeded
 result is a `CodeInstance` of its own, so the usual operations apply: `get(view, mi,
 nothing)` finds it, and `results(view, ci)` returns its results struct.
 
-`argtypes` are compared by `===`, element by element, and copied, so the caller may
-reuse the vector. Seeds must therefore be immutable to be found again: a `Const`
+`argtypes` are compared by `===`, element by element, and a vector is copied, so the
+caller may reuse it. Seeds must therefore be immutable to be found again: a `Const`
 wrapping a mutable object only matches that very object, and a `PartialStruct`, which
 holds vectors, only matches itself. Seeds that are constructed anew for every call
-never match, so every call publishes another `CodeInstance`.
+never match, so every call publishes another `CodeInstance`. A caller that keeps its
+seeds in a tuple can pass that instead and skip the conversion, e.g. to look up a
+seeded result on every call.
 
 Lookups pass over seeded `CodeInstance`s without source (e.g. because a package image
 dropped it): inferring the seeds again could give code with other dependencies than the
@@ -258,8 +261,9 @@ dropped it): inferring the seeds again could give code with other dependencies t
 `CACHE_MODE_ROOT`, if the interpreter's codegen cache still holds the source, `typeinf!`
 restores it and returns the same `CodeInstance`.
 """
-seeded(cache::CacheView{K,V}, argtypes::Vector{Any}) where {K,V} =
-    CacheView{SeededOwner,V}(SeededOwner(cache.owner, Tuple(argtypes)), cache.world)
+seeded(cache::CacheView{K,V}, argtypes::Tuple) where {K,V} =
+    CacheView{SeededOwner,V}(SeededOwner(cache.owner, argtypes), cache.world)
+seeded(cache::CacheView, argtypes::Vector{Any}) = seeded(cache, Tuple(argtypes))
 
 function Base.get(cache::CacheView{SeededOwner}, mi::Core.MethodInstance, default)
     isdefined(mi, :cache) || return default
