@@ -65,3 +65,25 @@ jobs:
       - uses: julia-actions/julia-runtest@v1
         env:
           JULIA_NUM_THREADS: 4
+
+  # builds of Julia and LLVM with assertions enabled, which catch misuse of Julia's internals
+  # that release builds silently accept
+  assert_test:
+    name: Julia ${{ matrix.version }} (assert) - Linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # Julia publishes assert builds of nightlies only, and not for release-1.11 or 1.12
+        version: ['1.13', '1.14', 'nightly']
+    steps:
+      - uses: actions/checkout@v6
+      - uses: julia-actions/install-juliaup@v3
+        with:
+          channel: ${{ matrix.version == 'nightly' && 'nightly' || format('{0}-nightly', matrix.version) }}+assert
+      - uses: julia-actions/cache@v2
+      - uses: julia-actions/julia-buildpkg@v1
+      - uses: julia-actions/julia-runtest@v1
+        env:
+          JULIA_NUM_THREADS: 4
